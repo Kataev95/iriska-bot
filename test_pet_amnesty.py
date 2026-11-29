@@ -4,6 +4,7 @@
 """
 
 import asyncio
+from contextlib import closing
 import os
 import sqlite3
 import tempfile
@@ -59,7 +60,7 @@ async def test_amnesty() -> None:
 
             backup_path = await backup_database(db)
             assert os.path.isfile(backup_path)
-            with sqlite3.connect(backup_path) as old:
+            with closing(sqlite3.connect(backup_path)) as old:
                 assert old.execute("SELECT COUNT(*) FROM pets").fetchone()[0] == 6
                 assert old.execute("SELECT COUNT(*) FROM ledger").fetchone()[0] == 0
 

@@ -57,6 +57,49 @@
     const path=p.portrait_reactions?.[name];
     return typeof path==="string"&&/^\/assets\/pets\/[a-z_]+\.jpg$/.test(path)?path:null;
   }
-  const api=Object.freeze({pose,state,reaction,createGate,expressionPath});
+  function patchScene(host,markup,beforePortraitChange){
+    if(host.dataset.markup===markup)return;
+    const template=document.createElement("template");
+    template.innerHTML=markup;
+    const next=template.content.firstElementChild, scene=host.firstElementChild;
+    if(!scene||scene.dataset.petId!==next.dataset.petId){
+      beforePortraitChange();
+      host.replaceChildren(next);
+    }else{
+      const art=scene.querySelector(".pet-art"), nextArt=next.querySelector(".pet-art");
+      const src=nextArt.getAttribute("src");
+      if(poseClass(scene)!==poseClass(next)||art.getAttribute("src")!==src)beforePortraitChange();
+      // Preserve the landscape, breathing timeline and focused greeting button.
+      scene.className=next.className;
+      for(const selector of [".scene-top",".scene-caption"]){
+        const target=scene.querySelector(selector), source=next.querySelector(selector);
+        if(target.innerHTML!==source.innerHTML)target.innerHTML=source.innerHTML;
+      }
+      scene.querySelector(".pet-portrait").className=next.querySelector(".pet-portrait").className;
+      for(const selector of [".studio-hero-sticker",".pet-hint",".pet-idle-prop"]){
+        scene.querySelector(selector).textContent=next.querySelector(selector).textContent;
+      }
+      art.alt=nextArt.alt;
+      if(art.getAttribute("src")===src){
+        delete art.dataset.pendingSrc;
+      }else if(art.dataset.pendingSrc!==src){
+        art.dataset.pendingSrc=src;
+        const preload=new Image();
+        preload.onload=()=>{
+          if(art.isConnected&&art.dataset.pendingSrc===src){
+            art.src=src;
+            delete art.dataset.pendingSrc;
+          }
+        };
+        preload.onerror=()=>{
+          if(art.dataset.pendingSrc===src){delete art.dataset.pendingSrc;delete host.dataset.markup;}
+        };
+        preload.src=src;
+      }
+    }
+    host.dataset.markup=markup;
+  }
+  function poseClass(scene){return [...scene.classList].find(name=>name.startsWith("pose-"));}
+  const api=Object.freeze({pose,state,reaction,createGate,expressionPath,patchScene});
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PetsLife=api;
 })(typeof window!=="undefined"?window:globalThis);

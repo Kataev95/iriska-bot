@@ -47,8 +47,10 @@ const icon = design.icon;
 const life = window.PetsLife;
 const reactionGate = life.createGate();
 let reactionTimer = null;
+let reactionFadeTimer = null;
 let inactive = false;
 const motionHidden = () => document.hidden || inactive;
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const online = () => window.navigator?.onLine !== false;
 const emoji = {food:"🍪",wear:"🎀",freeze:"🧊",house:"🏠"};
 const resourceQuantity = (p, code) => Math.max(0,Number(p.materials?.[code] || 0));
@@ -129,6 +131,7 @@ function playEffect(label, type="sparkle") {
 }
 function clearPetReaction() {
   clearTimeout(reactionTimer);
+  clearTimeout(reactionFadeTimer);
   reactionTimer=null;
   reactionGate.reset();
   const scene=app.querySelector(".pet-scene");
@@ -149,6 +152,7 @@ function reactPet(p, kind, confirmed=false) {
   const token=reactionGate.begin(p.id,Date.now(),reaction.ms,confirmed);
   if(token===null)return false;
   clearTimeout(reactionTimer);
+  clearTimeout(reactionFadeTimer);
   scene.querySelector(".pet-expression")?.remove();
   scene.dataset.reaction=reaction.motion;
   const layer=scene.querySelector(".pet-reaction-layer");
@@ -169,12 +173,15 @@ function reactPet(p, kind, confirmed=false) {
     img.setAttribute("aria-hidden","true");
     img.onload=()=>{
       if(reactionGate.current(token,p.id)&&!motionHidden()&&scene.isConnected){
-        scene.querySelector(".pet-motion")?.append(img);
+        scene.querySelector(".pet-actor")?.append(img);
       }
     };
     // Broken/missing assets leave the authoritative portrait untouched.
     img.src=path;
   }
+  reactionFadeTimer=setTimeout(()=>{
+    if(reactionGate.current(token,p.id))scene.querySelector(".pet-expression")?.classList.add("is-leaving");
+  },Math.max(0,reaction.ms-160));
   reactionTimer=setTimeout(()=>{
     if(reactionGate.finish(token))clearPetReaction();
   },reaction.ms);
@@ -307,7 +314,7 @@ function hero(p) {
     safe(design.phaseLabel(p.world_hour))+'</span><span class="scene-badge scene-level">'+icon("star")+
     'Ур. '+p.level+' / '+(p.max_level||100)+'</span></div>'+
     '<div class="pet-portrait studio-frame studio-frame-'+frame+'">'+
-    '<div class="pet-motion"><img class="pet-art" src="'+safe(p.image)+'" alt="Питомец '+safe(p.name)+'" decoding="async" fetchpriority="high"></div>'+
+    '<div class="pet-motion"><div class="pet-actor"><img class="pet-art" src="'+safe(p.image)+'" alt="Питомец '+safe(p.name)+'" decoding="async" fetchpriority="high"></div></div>'+
     '<span class="studio-hero-sticker" aria-hidden="true">'+sticker+'</span>'+
     '<button type="button" class="pet-touch" data-click="pet-greet" aria-label="Поздороваться с питомцем — визуальный эффект, без затрат ирисок">'+
     '<span class="pet-hint" aria-hidden="true">'+safe(state.hint)+' ✨</span></button></div>'+
@@ -664,11 +671,7 @@ function render() {
     }
     const scene=app.querySelector("[data-home-scene]");
     const sceneMarkup=hero(p);
-    if(scene.dataset.markup!==sceneMarkup){
-      clearPetReaction();
-      scene.innerHTML=sceneMarkup;
-      scene.dataset.markup=sceneMarkup;
-    }
+    life.patchScene(scene,sceneMarkup,clearPetReaction);
     patchHome("[data-home-tools]",tools);
     patchHome("[data-home-body]",home(p));
     return;
@@ -1083,8 +1086,7 @@ function syncArcade(){
   }else if(run.game==="catch"){
     const item=node.querySelector("[data-arcade-falling]");
     if(item){
-      const frac=Math.max(0,Math.min(1,(now-s.start)/(s.ready-s.start)));
-      item.style.setProperty("--fall",Math.round(12+60*frac)+"%");
+      arcade.syncFalling(item,run,now,motionPreference.matches);
       item.hidden=phase==="late";
     }
     for(const key of node.querySelectorAll("[data-arcade-move]")){
@@ -1594,8 +1596,9 @@ function syncMotion(){
   document.documentElement.classList.toggle("motion-paused",motionHidden());
   if(motionHidden()){
     scheduler.stop();
+    for(const item of app.querySelectorAll("[data-arcade-falling]"))arcade.pauseFalling(item);
     clearPetReaction();clearTimeout(effectTimer);effects?.replaceChildren();
-  }else wakeScheduler();
+  }else {syncArcade();wakeScheduler();}
 }
 function resume(){
   syncMotion();
@@ -1603,6 +1606,18 @@ function resume(){
   refreshPet({force:true});
   loadVisibleFeature();
 }
+function motionPreferenceChanged(){
+  if(motionPreference.matches)clearPetReaction();
+  const run=ui.pet?.arcade?.active;
+  if(run?.mine&&run.game==="catch"){
+    for(const item of app.querySelectorAll("[data-arcade-falling]")){
+      arcade.syncFalling(item,run,serverNow(),motionPreference.matches);
+      if(motionHidden())arcade.pauseFalling(item);
+    }
+  }
+}
+if(motionPreference.addEventListener)motionPreference.addEventListener("change",motionPreferenceChanged);
+else motionPreference.addListener?.(motionPreferenceChanged);
 try{
   TG?.onEvent?.("activated",()=>{inactive=false;resume();});
   TG?.onEvent?.("deactivated",()=>{inactive=true;syncMotion();});

@@ -4,6 +4,32 @@
   const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const score=x=>x==null?"—":Math.max(0,Math.min(100,Number(x)||0))+"/100";
   const seconds=x=>Math.max(0,Math.ceil(x))+" с";
+  const fallingAnimations=new WeakMap();
+  function syncFalling(item,run,now,reduced=false){
+    const s=run.state, duration=Math.max(1,(s.ready-s.start)*1000);
+    const key=run.id+":"+s.start;
+    let saved=fallingAnimations.get(item);
+    const distance=saved?.key===key?saved.distance:item.parentElement.clientHeight*.60;
+    const elapsed=Math.max(0,Math.min(duration,(now-s.start)*1000));
+    if(reduced||typeof item.animate!=="function"){
+      saved?.animation.cancel();fallingAnimations.delete(item);
+      item.style.transform="translate(-50%,-50%) translateY("+(now>=s.ready?distance:0)+"px)";
+      return;
+    }
+    if(!saved||saved.key!==key||saved.distance!==distance){
+      saved?.animation.cancel();item.style.removeProperty("transform");
+      const animation=item.animate([
+        {transform:"translate(-50%,-50%) translateY(0px)"},
+        {transform:"translate(-50%,-50%) translateY("+distance+"px)"}
+      ],{duration,easing:"linear",fill:"both"});
+      saved={key,distance,animation};fallingAnimations.set(item,saved);
+    }
+    // Interpolate between scheduler ticks; recover the server timeline on resume.
+    saved.animation.currentTime=elapsed;
+    if(elapsed<duration){if(saved.animation.playState!=="running")saved.animation.play();}
+    else saved.animation.pause();
+  }
+  function pauseFalling(item){fallingAnimations.get(item)?.animation.pause();}
   function phase(run,now){
     if(!run||now>run.expires_at)return "expired";
     if(!run.mine||!run.state)return "partner";
@@ -84,6 +110,6 @@
     }
     return html+'<p class="notice">Бесплатно: '+config.attempts+' попытки в каждой игре за день на питомца. За результат от '+config.reward_score+'/100 — '+config.reward_xp+' XP, до '+config.rewards+' наград в день. Рекорды общие; ириски не начисляются. Время реакции зависит от соединения.</p><button type="button" class="btn btn-quiet btn-wide" data-click="arcade-back">← Назад</button>';
   }
-  const api=Object.freeze({render,phase,status,seconds});
+  const api=Object.freeze({render,phase,status,seconds,syncFalling,pauseFalling});
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PetsArcade=api;
 })(typeof window!=="undefined"?window:globalThis);

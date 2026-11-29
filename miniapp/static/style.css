@@ -1,5 +1,7 @@
 :root {
   color-scheme: dark;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
   --bg:#0c1020; --pane:rgba(28,34,57,.84); --pane-solid:#1d243b; --border:rgba(164,179,220,.12);
   --text:#f6f7ff; --muted:#9aa5c5; --cyan:#68e5df; --gold:#ffdd90; --purple:#9579fc;
   /* In Fullscreen Telegram draws Close / Collapse above the web content.
@@ -45,8 +47,8 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
 .xp-line{display:flex;gap:10px;align-items:center;margin-top:17px;font-size:13px}.xp-line b{white-space:nowrap}
 .xp-line .progress{flex:1;height:7px}.xp-line small{white-space:nowrap;color:var(--muted)}
 .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
-.btn{border:1px solid rgba(137,164,210,.2);background:linear-gradient(150deg,#344162,#27324e);color:var(--text);border-radius:15px;padding:12px 10px;font-size:13px;font-weight:800;min-height:46px;transition:transform .12s,background .15s}
-.btn:active{transform:scale(.96)}.btn-primary{background:linear-gradient(120deg,#8066dc,#5e69e8);border:1px solid #bcb0ff;color:white}
+.btn{border:1px solid rgba(137,164,210,.2);background:linear-gradient(150deg,#344162,#27324e);color:var(--text);border-radius:15px;padding:12px 10px;font-size:13px;font-weight:800;min-height:46px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.btn:not(:disabled):active{transform:scale(.97)}.btn-primary{background:linear-gradient(120deg,#8066dc,#5e69e8);border:1px solid #bcb0ff;color:white}
 .btn-cyan{background:linear-gradient(120deg,#4dccbc,#2a9bb3);border:1px solid #76eee0;color:#08232e}
 .btn-wide{width:100%;margin-top:12px}.btn-quiet{background:rgba(255,255,255,.055)}
 .notice{background:rgba(96,229,223,.085);border-left:3px solid #5ce3d5;border-radius:10px;padding:12px 13px;font-size:13px;color:#d8fbf5;line-height:1.5}
@@ -66,14 +68,17 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
 .nav-btn span{font-size:23px}.nav-btn.active{color:#77e4d7;background:#202f47}
 .loading{display:grid;place-content:center;text-align:center;min-height:48dvh;color:var(--muted)}
 .spinner{width:32px;height:32px;border:3px solid #313c5d;border-top-color:#84e7e2;border-radius:50%;animation:spin 1s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}
-.toast{position:fixed;z-index:20;left:50%;bottom:calc(90px + var(--pets-bottom-offset));max-width:460px;width:max-content;min-width:220px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#314168;border:1px solid #62729b;color:#fff;border-radius:16px;padding:12px 15px;text-align:center;font-size:12px;font-weight:700;transition:opacity .2s,transform .2s}
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(90px + var(--pets-bottom-offset));max-width:460px;width:max-content;min-width:220px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#314168;border:1px solid #62729b;color:#fff;border-radius:16px;padding:12px 15px;text-align:center;font-size:12px;font-weight:700;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
 .toast.visible{opacity:1;transform:translate(-50%,0)}
 .modal-root{position:fixed;inset:0;background:#090d1dba;z-index:10;display:grid;place-items:end center;padding:calc(20px + var(--pets-top-offset)) 20px calc(20px + var(--pets-bottom-offset))}
 .modal{width:min(520px,100%);padding:24px;border-radius:24px;background:#252e49;border:1px solid #4e6085;box-shadow:0 20px 60px #0006}
 .modal h3{margin:0 0 10px;font-size:19px}.modal p{font-size:14px;line-height:1.6;color:#bac6e6}
 .modal-buttons{display:flex;gap:9px}.modal-buttons button{flex:1}
 .error-page{text-align:center;padding-top:10vh}.error-page .icon{font-size:50px}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}
+  .toast{transition-property:opacity;transition-duration:100ms!important;transform:translate(-50%,0)}
+}
 
 /* PETS WORLD 1.1: soft polish without changing the approved Fullscreen layout */
 .mood-caption{margin:13px 0 0;font-size:12px;color:#c2e2dd;line-height:1.5}
@@ -112,7 +117,7 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
   font-size:18px;font-weight:800;letter-spacing:.01em;
   background:linear-gradient(125deg,rgba(60,67,134,.97),rgba(26,67,84,.98));
   box-shadow:0 14px 45px rgba(7,16,36,.7),0 0 30px rgba(83,229,202,.18);
-  animation:effect-arrive 1.8s cubic-bezier(.18,.8,.18,1) both; }
+  animation:effect-arrive 1.8s var(--ease-out) both; }
 .effect-level { font-size:21px;border-color:#ffdb7e;
   background:linear-gradient(120deg,#6e4b96,#8c659b,#ac824a); }
 .effect-reward { border-color:#ffe4a2; }
@@ -120,7 +125,7 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
   animation:effect-burst 1.35s ease-out both;
   transform:rotate(var(--particle-angle)); }
 @keyframes effect-arrive {
-  0% { opacity:0; transform:translateY(28px) scale(.7); }
+  0% { opacity:0; transform:translateY(28px) scale(.95); }
   17%,67% { opacity:1; transform:translateY(0) scale(1); }
   100% { opacity:0; transform:translateY(-25px) scale(1.03); }
 }
@@ -181,7 +186,7 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
 .quick-access{margin-left:auto;flex-shrink:0}
 .quick-access .btn{min-height:44px;padding:8px 12px}
 .hub-list,.home-shortcuts{display:grid;gap:8px;margin:12px 0}
-.hub-card{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;gap:12px;text-align:left;min-height:72px;padding:11px 12px;color:var(--text);background:var(--pane);border:1px solid var(--border);border-radius:16px;transition:transform .12s,background .15s}
+.hub-card{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;gap:12px;text-align:left;min-height:72px;padding:11px 12px;color:var(--text);background:var(--pane);border:1px solid var(--border);border-radius:16px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 .hub-card:active{transform:scale(.985);background:var(--pane-solid)}
 .hub-card:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .hub-icon{width:44px;height:44px;display:grid;place-items:center;font-size:23px;background:#354363;border-radius:13px}
