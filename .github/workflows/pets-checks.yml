@@ -32,6 +32,8 @@ jobs:
           RICH_MESSAGES_ENABLED: '0'
         run: |
           set -e
+          python test_storage.py
+          python test_architecture.py
           python test_logic.py
           python test_pets.py
           python test_pet_amnesty.py

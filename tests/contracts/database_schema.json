@@ -1,0 +1,470 @@
+[
+  {
+    "type": "index",
+    "name": "idx_arcade_active",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE UNIQUE INDEX idx_arcade_active\n                ON pet_arcade_runs(pet_id) WHERE finished_at IS NULL"
+  },
+  {
+    "type": "index",
+    "name": "idx_arcade_best",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE INDEX idx_arcade_best ON pet_arcade_runs(pet_id,game,score)"
+  },
+  {
+    "type": "index",
+    "name": "idx_arcade_day",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE INDEX idx_arcade_day ON pet_arcade_runs(pet_id,day,game)"
+  },
+  {
+    "type": "index",
+    "name": "idx_arcade_last",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE INDEX idx_arcade_last ON pet_arcade_runs(pet_id,id DESC)"
+  },
+  {
+    "type": "index",
+    "name": "idx_arcade_reward_day",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE INDEX idx_arcade_reward_day ON pet_arcade_runs(pet_id,finished_at) WHERE reward_xp>0"
+  },
+  {
+    "type": "index",
+    "name": "idx_country_active_cast",
+    "tbl_name": "pet_fishing_casts",
+    "sql": "CREATE UNIQUE INDEX idx_country_active_cast\n                ON pet_fishing_casts(pet_id) WHERE resolved_at IS NULL"
+  },
+  {
+    "type": "index",
+    "name": "idx_country_cast_day",
+    "tbl_name": "pet_fishing_casts",
+    "sql": "CREATE INDEX idx_country_cast_day ON pet_fishing_casts(pet_id,day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_country_cast_last",
+    "tbl_name": "pet_fishing_casts",
+    "sql": "CREATE INDEX idx_country_cast_last ON pet_fishing_casts(pet_id,id DESC)"
+  },
+  {
+    "type": "index",
+    "name": "idx_country_fish_album",
+    "tbl_name": "pet_fishing_casts",
+    "sql": "CREATE INDEX idx_country_fish_album ON pet_fishing_casts(pet_id,fish) WHERE fish IS NOT NULL"
+  },
+  {
+    "type": "index",
+    "name": "idx_country_sales_day",
+    "tbl_name": "pet_country_sales",
+    "sql": "CREATE INDEX idx_country_sales_day ON pet_country_sales(pet_id,day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_daily_chat_day",
+    "tbl_name": "daily_stats",
+    "sql": "CREATE INDEX idx_daily_chat_day ON daily_stats (chat_id, day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_duels_pending",
+    "tbl_name": "duels",
+    "sql": "CREATE INDEX idx_duels_pending ON duels (chat_id, status)"
+  },
+  {
+    "type": "index",
+    "name": "idx_ledger_user",
+    "tbl_name": "ledger",
+    "sql": "CREATE INDEX idx_ledger_user ON ledger (chat_id, user_id)"
+  },
+  {
+    "type": "index",
+    "name": "idx_orders_chat",
+    "tbl_name": "orders",
+    "sql": "CREATE INDEX idx_orders_chat ON orders (chat_id, status, id)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_business_active",
+    "tbl_name": "pet_business_jobs",
+    "sql": "CREATE UNIQUE INDEX idx_pet_business_active\n                ON pet_business_jobs(pet_id,business)\n                WHERE collected_at IS NULL"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_business_daily",
+    "tbl_name": "pet_business_jobs",
+    "sql": "CREATE INDEX idx_pet_business_daily\n                ON pet_business_jobs(pet_id,day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_business_sales_daily",
+    "tbl_name": "pet_business_sales",
+    "sql": "CREATE INDEX idx_pet_business_sales_daily\n                ON pet_business_sales(pet_id,day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_crafts_pet",
+    "tbl_name": "pet_crafts",
+    "sql": "CREATE INDEX idx_pet_crafts_pet ON pet_crafts(pet_id)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_events_chat_time",
+    "tbl_name": "pet_events",
+    "sql": "CREATE INDEX idx_pet_events_chat_time ON pet_events (chat_id, created_ts)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_events_open",
+    "tbl_name": "pet_events",
+    "sql": "CREATE INDEX idx_pet_events_open ON pet_events (status, expires_ts)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_market_buyer_day",
+    "tbl_name": "pet_market_listings",
+    "sql": "CREATE INDEX idx_pet_market_buyer_day\n                ON pet_market_listings(buyer_pet_id,settled_ts)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_market_chat_active",
+    "tbl_name": "pet_market_listings",
+    "sql": "CREATE INDEX idx_pet_market_chat_active\n                ON pet_market_listings(chat_id,state,created_ts DESC)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_market_expiry",
+    "tbl_name": "pet_market_listings",
+    "sql": "CREATE INDEX idx_pet_market_expiry\n                ON pet_market_listings(state,expires_ts)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_market_seller_day",
+    "tbl_name": "pet_market_listings",
+    "sql": "CREATE INDEX idx_pet_market_seller_day\n                ON pet_market_listings(seller_pet_id,day)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_season_claims_pet",
+    "tbl_name": "pet_season_claims",
+    "sql": "CREATE INDEX idx_pet_season_claims_pet\n                ON pet_season_claims(pet_id,claimed_at DESC)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pet_trips_history",
+    "tbl_name": "pet_trips",
+    "sql": "CREATE INDEX idx_pet_trips_history ON pet_trips(pet_id,claimed_at)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pets_chat",
+    "tbl_name": "pets",
+    "sql": "CREATE INDEX idx_pets_chat ON pets (chat_id, status)"
+  },
+  {
+    "type": "index",
+    "name": "idx_pets_owner_a_active",
+    "tbl_name": "pets",
+    "sql": "CREATE INDEX idx_pets_owner_a_active ON pets(user_a,streak DESC,id DESC) WHERE status='active'"
+  },
+  {
+    "type": "index",
+    "name": "idx_pets_owner_b_active",
+    "tbl_name": "pets",
+    "sql": "CREATE INDEX idx_pets_owner_b_active ON pets(user_b,streak DESC,id DESC) WHERE status='active'"
+  },
+  {
+    "type": "index",
+    "name": "idx_quizzes_active",
+    "tbl_name": "quizzes",
+    "sql": "CREATE INDEX idx_quizzes_active ON quizzes (chat_id, status)"
+  },
+  {
+    "type": "index",
+    "name": "idx_users_top",
+    "tbl_name": "users",
+    "sql": "CREATE INDEX idx_users_top ON users (chat_id, total_counted DESC)"
+  },
+  {
+    "type": "index",
+    "name": "pet_trip_active",
+    "tbl_name": "pet_trips",
+    "sql": "CREATE UNIQUE INDEX pet_trip_active ON pet_trips(pet_id)\n                WHERE claimed_at IS NULL"
+  },
+  {
+    "type": "index",
+    "name": "pet_trip_daily",
+    "tbl_name": "pet_trips",
+    "sql": "CREATE INDEX pet_trip_daily ON pet_trips(user_id, day)"
+  },
+  {
+    "type": "index",
+    "name": "uq_pets_pair",
+    "tbl_name": "pets",
+    "sql": "CREATE UNIQUE INDEX uq_pets_pair ON pets (chat_id, user_a, user_b)\n    WHERE status IN ('pending', 'active')"
+  },
+  {
+    "type": "table",
+    "name": "bot_meta",
+    "tbl_name": "bot_meta",
+    "sql": "CREATE TABLE bot_meta (\n    key   TEXT PRIMARY KEY,\n    value TEXT NOT NULL\n)"
+  },
+  {
+    "type": "table",
+    "name": "daily_stats",
+    "tbl_name": "daily_stats",
+    "sql": "CREATE TABLE daily_stats (\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    day     TEXT    NOT NULL,\n    count   INTEGER NOT NULL DEFAULT 0,\n    PRIMARY KEY (chat_id, user_id, day)\n)"
+  },
+  {
+    "type": "table",
+    "name": "duels",
+    "tbl_name": "duels",
+    "sql": "CREATE TABLE duels (\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id       INTEGER NOT NULL,\n    challenger_id INTEGER NOT NULL,\n    target_id     INTEGER NOT NULL,\n    amount        INTEGER NOT NULL,\n    status        TEXT    NOT NULL DEFAULT 'pending',\n    winner_id     INTEGER,\n    created_ts    REAL    NOT NULL,\n    resolved_ts   REAL\n)"
+  },
+  {
+    "type": "table",
+    "name": "ledger",
+    "tbl_name": "ledger",
+    "sql": "CREATE TABLE ledger (\n    id         INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id    INTEGER NOT NULL,\n    user_id    INTEGER NOT NULL,\n    amount     INTEGER NOT NULL,\n    reason     TEXT    NOT NULL,\n    admin_id   INTEGER,\n    created_at TEXT    NOT NULL DEFAULT (datetime('now'))\n)"
+  },
+  {
+    "type": "table",
+    "name": "orders",
+    "tbl_name": "orders",
+    "sql": "CREATE TABLE orders (\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id     INTEGER NOT NULL,\n    user_id     INTEGER NOT NULL,\n    item_code   TEXT    NOT NULL,\n    item_title  TEXT    NOT NULL,\n    price       INTEGER NOT NULL,\n    status      TEXT    NOT NULL DEFAULT 'new',\n    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),\n    resolved_at TEXT,\n    resolved_by INTEGER\n)"
+  },
+  {
+    "type": "table",
+    "name": "pet_actions",
+    "tbl_name": "pet_actions",
+    "sql": "CREATE TABLE pet_actions (\n    pet_id  INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    action  TEXT    NOT NULL,\n    ts      REAL    NOT NULL,\n    PRIMARY KEY (pet_id, user_id, action)\n)"
+  },
+  {
+    "type": "table",
+    "name": "pet_arcade_runs",
+    "tbl_name": "pet_arcade_runs",
+    "sql": "CREATE TABLE pet_arcade_runs (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                pet_id INTEGER NOT NULL, user_id INTEGER NOT NULL,\n                day TEXT NOT NULL, game TEXT NOT NULL, expires_at REAL NOT NULL,\n                version INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL,\n                finished_at REAL, score INTEGER CHECK(score BETWEEN 0 AND 100),\n                reward_xp INTEGER NOT NULL DEFAULT 0 CHECK(reward_xp>=0),\n                outcome TEXT NOT NULL DEFAULT ''\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_business_goods",
+    "tbl_name": "pet_business_goods",
+    "sql": "CREATE TABLE pet_business_goods (\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0),\n                PRIMARY KEY(pet_id,business)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_business_jobs",
+    "tbl_name": "pet_business_jobs",
+    "sql": "CREATE TABLE pet_business_jobs (\n                id INTEGER PRIMARY KEY,\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                user_id INTEGER NOT NULL,\n                day TEXT NOT NULL,\n                started_at REAL NOT NULL,\n                finish_at REAL NOT NULL,\n                output_qty INTEGER NOT NULL CHECK(output_qty > 0),\n                collected_at REAL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_business_sales",
+    "tbl_name": "pet_business_sales",
+    "sql": "CREATE TABLE pet_business_sales (\n                id INTEGER PRIMARY KEY,\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                user_id INTEGER NOT NULL,\n                day TEXT NOT NULL,\n                quantity INTEGER NOT NULL CHECK(quantity > 0),\n                coins INTEGER NOT NULL CHECK(coins > 0),\n                created_at REAL NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_business_units",
+    "tbl_name": "pet_business_units",
+    "sql": "CREATE TABLE pet_business_units (\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 2),\n                built_at REAL NOT NULL,\n                PRIMARY KEY(pet_id,business)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_business_upgrades",
+    "tbl_name": "pet_business_upgrades",
+    "sql": "CREATE TABLE pet_business_upgrades (\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 2),\n                user_id INTEGER NOT NULL,\n                created_at REAL NOT NULL,\n                PRIMARY KEY(pet_id,business,level)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_chapter_announcements",
+    "tbl_name": "pet_chapter_announcements",
+    "sql": "CREATE TABLE pet_chapter_announcements (\n                chat_id INTEGER NOT NULL, chapter TEXT NOT NULL,\n                PRIMARY KEY(chat_id, chapter)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_chapters",
+    "tbl_name": "pet_chapters",
+    "sql": "CREATE TABLE pet_chapters (\n                pet_id INTEGER NOT NULL, chapter TEXT NOT NULL,\n                trip_id INTEGER NOT NULL UNIQUE, claimed_by INTEGER,\n                crafted_at REAL, crafted_by INTEGER,\n                finished_at REAL, finished_by INTEGER, shared INTEGER NOT NULL DEFAULT 0,\n                PRIMARY KEY(pet_id, chapter)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_country_goods",
+    "tbl_name": "pet_country_goods",
+    "sql": "CREATE TABLE pet_country_goods (\n                pet_id INTEGER NOT NULL, kind TEXT NOT NULL, code TEXT NOT NULL,\n                quantity INTEGER NOT NULL CHECK(quantity>=0),\n                PRIMARY KEY(pet_id,kind,code)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_country_sales",
+    "tbl_name": "pet_country_sales",
+    "sql": "CREATE TABLE pet_country_sales (\n                id INTEGER PRIMARY KEY, pet_id INTEGER NOT NULL, day TEXT NOT NULL,\n                user_id INTEGER NOT NULL, kind TEXT NOT NULL, code TEXT NOT NULL,\n                quantity INTEGER NOT NULL CHECK(quantity>0), coins INTEGER NOT NULL CHECK(coins>0)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_country_upgrades",
+    "tbl_name": "pet_country_upgrades",
+    "sql": "CREATE TABLE pet_country_upgrades (\n                pet_id INTEGER NOT NULL, kind TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK(level BETWEEN 2 AND 3),\n                PRIMARY KEY(pet_id,kind)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_crafts",
+    "tbl_name": "pet_crafts",
+    "sql": "CREATE TABLE pet_crafts (\n                pet_id INTEGER NOT NULL,\n                recipe TEXT NOT NULL,\n                crafted_at REAL NOT NULL,\n                PRIMARY KEY(pet_id, recipe)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_daily_activity",
+    "tbl_name": "pet_daily_activity",
+    "sql": "CREATE TABLE pet_daily_activity (\n                pet_id INTEGER NOT NULL, day TEXT NOT NULL, user_id INTEGER NOT NULL,\n                kind TEXT NOT NULL, PRIMARY KEY(pet_id, day, user_id, kind)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_daily_claims",
+    "tbl_name": "pet_daily_claims",
+    "sql": "CREATE TABLE pet_daily_claims (\n                pet_id INTEGER NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL,\n                PRIMARY KEY(pet_id, day, task)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_events",
+    "tbl_name": "pet_events",
+    "sql": "CREATE TABLE pet_events (\n    id          INTEGER PRIMARY KEY AUTOINCREMENT,\n    pet_id      INTEGER NOT NULL,\n    chat_id     INTEGER NOT NULL,\n    kind        TEXT    NOT NULL,\n    status      TEXT    NOT NULL DEFAULT 'open',\n    pressed     TEXT    NOT NULL DEFAULT '',\n    message_id  INTEGER,\n    created_ts  REAL    NOT NULL,\n    expires_ts  REAL    NOT NULL\n)"
+  },
+  {
+    "type": "table",
+    "name": "pet_farm_days",
+    "tbl_name": "pet_farm_days",
+    "sql": "CREATE TABLE pet_farm_days (\n                pet_id INTEGER NOT NULL, day TEXT NOT NULL,\n                planted INTEGER NOT NULL CHECK(planted BETWEEN 1 AND 6),\n                PRIMARY KEY(pet_id,day)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_farm_plots",
+    "tbl_name": "pet_farm_plots",
+    "sql": "CREATE TABLE pet_farm_plots (\n                pet_id INTEGER NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 4),\n                version INTEGER NOT NULL CHECK(version>=1),\n                crop TEXT, ready_at REAL, watered INTEGER NOT NULL DEFAULT 0,\n                PRIMARY KEY(pet_id,slot)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_fishing_casts",
+    "tbl_name": "pet_fishing_casts",
+    "sql": "CREATE TABLE pet_fishing_casts (\n                id INTEGER PRIMARY KEY AUTOINCREMENT, pet_id INTEGER NOT NULL,\n                user_id INTEGER NOT NULL, day TEXT NOT NULL,\n                bite_at REAL NOT NULL, expires_at REAL NOT NULL,\n                rod INTEGER NOT NULL CHECK(rod BETWEEN 1 AND 3),\n                resolved_at REAL, fish TEXT\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_house_rooms",
+    "tbl_name": "pet_house_rooms",
+    "sql": "CREATE TABLE pet_house_rooms (\n                pet_id INTEGER NOT NULL,\n                room TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 2),\n                built_at REAL NOT NULL,\n                PRIMARY KEY(pet_id, room)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_house_upgrades",
+    "tbl_name": "pet_house_upgrades",
+    "sql": "CREATE TABLE pet_house_upgrades (\n                pet_id INTEGER NOT NULL,\n                room TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 2),\n                user_id INTEGER NOT NULL,\n                created_at REAL NOT NULL,\n                PRIMARY KEY(pet_id, room, level)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_level_claims",
+    "tbl_name": "pet_level_claims",
+    "sql": "CREATE TABLE pet_level_claims (\n                pet_id INTEGER NOT NULL, level INTEGER NOT NULL,\n                user_id INTEGER NOT NULL, claimed_at REAL NOT NULL,\n                PRIMARY KEY(pet_id,level)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_market_listings",
+    "tbl_name": "pet_market_listings",
+    "sql": "CREATE TABLE pet_market_listings (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                chat_id INTEGER NOT NULL,\n                seller_pet_id INTEGER NOT NULL,\n                seller_user_id INTEGER NOT NULL,\n                day TEXT NOT NULL,\n                item_kind TEXT NOT NULL CHECK(item_kind IN ('material','good')),\n                item_code TEXT NOT NULL,\n                quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 5),\n                unit_price INTEGER NOT NULL CHECK(unit_price BETWEEN 1 AND 20),\n                total_price INTEGER NOT NULL CHECK(total_price > 0),\n                state TEXT NOT NULL DEFAULT 'active'\n                  CHECK(state IN ('active','sold','cancelled','expired')),\n                buyer_pet_id INTEGER,\n                buyer_user_id INTEGER,\n                created_ts REAL NOT NULL,\n                expires_ts REAL NOT NULL,\n                settled_ts REAL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_material_drops",
+    "tbl_name": "pet_material_drops",
+    "sql": "CREATE TABLE pet_material_drops (\n                trip_id INTEGER NOT NULL,\n                material TEXT NOT NULL,\n                quantity INTEGER NOT NULL CHECK(quantity > 0),\n                PRIMARY KEY(trip_id, material)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_materials",
+    "tbl_name": "pet_materials",
+    "sql": "CREATE TABLE pet_materials (\n                pet_id INTEGER NOT NULL,\n                material TEXT NOT NULL,\n                quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0),\n                PRIMARY KEY(pet_id, material)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_media",
+    "tbl_name": "pet_media",
+    "sql": "CREATE TABLE pet_media (\n    key     TEXT PRIMARY KEY,\n    file_id TEXT NOT NULL\n)"
+  },
+  {
+    "type": "table",
+    "name": "pet_room_uses",
+    "tbl_name": "pet_room_uses",
+    "sql": "CREATE TABLE pet_room_uses (\n                pet_id INTEGER NOT NULL,\n                room TEXT NOT NULL,\n                day TEXT NOT NULL,\n                user_id INTEGER NOT NULL,\n                used_at REAL NOT NULL,\n                PRIMARY KEY(pet_id, room, day)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_season_claims",
+    "tbl_name": "pet_season_claims",
+    "sql": "CREATE TABLE pet_season_claims (\n                pet_id INTEGER NOT NULL,\n                season_start TEXT NOT NULL,\n                challenge TEXT NOT NULL,\n                claimed_at REAL NOT NULL,\n                claimed_by INTEGER NOT NULL,\n                PRIMARY KEY(pet_id, season_start, challenge)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_season_equipped",
+    "tbl_name": "pet_season_equipped",
+    "sql": "CREATE TABLE pet_season_equipped (\n                pet_id INTEGER PRIMARY KEY,\n                season_start TEXT NOT NULL,\n                challenge TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_skill_ranks",
+    "tbl_name": "pet_skill_ranks",
+    "sql": "CREATE TABLE pet_skill_ranks (\n                pet_id INTEGER NOT NULL, code TEXT NOT NULL,\n                rank INTEGER NOT NULL CHECK(rank BETWEEN 1 AND 5),\n                PRIMARY KEY(pet_id,code)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_specializations",
+    "tbl_name": "pet_specializations",
+    "sql": "CREATE TABLE pet_specializations (\n                pet_id INTEGER PRIMARY KEY, code TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_studio",
+    "tbl_name": "pet_studio",
+    "sql": "CREATE TABLE pet_studio (\n                pet_id INTEGER PRIMARY KEY,\n                frame TEXT NOT NULL DEFAULT 'classic',\n                sticker TEXT NOT NULL DEFAULT 'paw',\n                updated_at REAL NOT NULL DEFAULT 0\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_trips",
+    "tbl_name": "pet_trips",
+    "sql": "CREATE TABLE pet_trips (\n                id INTEGER PRIMARY KEY, pet_id INTEGER NOT NULL, user_id INTEGER NOT NULL,\n                day TEXT NOT NULL, route TEXT NOT NULL, started_at REAL NOT NULL,\n                finish_at REAL NOT NULL, xp INTEGER NOT NULL, coins INTEGER NOT NULL,\n                claimed_at REAL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_tycoon_orders",
+    "tbl_name": "pet_tycoon_orders",
+    "sql": "CREATE TABLE pet_tycoon_orders (\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                day TEXT NOT NULL,\n                user_id INTEGER NOT NULL,\n                sale_id INTEGER NOT NULL UNIQUE,\n                PRIMARY KEY(pet_id,business,day)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_tycoon_work",
+    "tbl_name": "pet_tycoon_work",
+    "sql": "CREATE TABLE pet_tycoon_work (\n                job_id INTEGER PRIMARY KEY,\n                taps INTEGER NOT NULL CHECK(taps BETWEEN 1 AND 30),\n                last_tap_at REAL NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pet_tycoon_workers",
+    "tbl_name": "pet_tycoon_workers",
+    "sql": "CREATE TABLE pet_tycoon_workers (\n                pet_id INTEGER NOT NULL,\n                business TEXT NOT NULL,\n                level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 2),\n                PRIMARY KEY(pet_id,business)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "pets",
+    "tbl_name": "pets",
+    "sql": "CREATE TABLE pets (\n    id              INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id         INTEGER NOT NULL,\n    user_a          INTEGER NOT NULL,\n    user_b          INTEGER NOT NULL,\n    invited_by      INTEGER NOT NULL,\n    status          TEXT    NOT NULL DEFAULT 'pending',\n    species         TEXT    NOT NULL,\n    name            TEXT,\n    streak          INTEGER NOT NULL DEFAULT 0,\n    best_streak     INTEGER NOT NULL DEFAULT 0,\n    last_fed_day    TEXT,\n    a_day           TEXT,\n    b_day           TEXT,\n    lost_streak     INTEGER NOT NULL DEFAULT 0,\n    lost_ts         REAL    NOT NULL DEFAULT 0,\n    last_remind_day TEXT,\n    created_ts      REAL    NOT NULL,\n    resolved_ts     REAL\n, food REAL NOT NULL DEFAULT 80, joy REAL NOT NULL DEFAULT 80, energy REAL NOT NULL DEFAULT 80, care_ts REAL NOT NULL DEFAULT 0, items TEXT NOT NULL DEFAULT '', worn TEXT NOT NULL DEFAULT '', freezes INTEGER NOT NULL DEFAULT 0, house INTEGER NOT NULL DEFAULT 0, next_event_ts REAL NOT NULL DEFAULT 0, events_day TEXT, events_count INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0, profession TEXT NOT NULL DEFAULT '')"
+  },
+  {
+    "type": "table",
+    "name": "quizzes",
+    "tbl_name": "quizzes",
+    "sql": "CREATE TABLE quizzes (\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id        INTEGER NOT NULL,\n    question       TEXT    NOT NULL,\n    answers        TEXT    NOT NULL,\n    display_answer TEXT    NOT NULL DEFAULT '',\n    prize          INTEGER NOT NULL DEFAULT 1,\n    seq            INTEGER NOT NULL DEFAULT 1,\n    total          INTEGER NOT NULL DEFAULT 1,\n    status         TEXT    NOT NULL DEFAULT 'active',\n    created_by     INTEGER,\n    winner_id      INTEGER,\n    created_ts     REAL    NOT NULL,\n    resolved_ts    REAL\n)"
+  },
+  {
+    "type": "table",
+    "name": "users",
+    "tbl_name": "users",
+    "sql": "CREATE TABLE users (\n    chat_id         INTEGER NOT NULL,\n    user_id         INTEGER NOT NULL,\n    username        TEXT,\n    first_name      TEXT,\n    total_counted   INTEGER NOT NULL DEFAULT 0,\n    balance         INTEGER NOT NULL DEFAULT 0,\n    earned_total    INTEGER NOT NULL DEFAULT 0,\n    progress        INTEGER NOT NULL DEFAULT 0,\n    last_counted_ts REAL    NOT NULL DEFAULT 0,\n    last_msg_hash   TEXT, last_bonus_day TEXT, bonus_streak INTEGER NOT NULL DEFAULT 0, bonus_claimed_ts REAL NOT NULL DEFAULT 0, bonus_claimed_amount INTEGER NOT NULL DEFAULT 0, bonus_violations INTEGER NOT NULL DEFAULT 0, bonus_blocked_until REAL NOT NULL DEFAULT 0,\n    PRIMARY KEY (chat_id, user_id)\n)"
+  }
+]

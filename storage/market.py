@@ -1,21 +1,12 @@
-"""SQLite marketplace for PETS WORLD 1.6 — escrow and zero-sum trades.
+"""MarketRepository: one domain, composed over the shared database connection."""
 
-No background cron or volatile cache. Every market request lazily expires
-stale offers and refunds escrow. DB has one writer lock and BEGIN IMMEDIATE
-through the inherited _game_transaction.
-"""
 from datetime import datetime, timedelta, time as time_of_day
+from pet_market import LISTING_TTL_SECONDS, MAX_ACTIVE_LISTINGS_PER_PET, MAX_LISTINGS_PER_PET_DAY, MAX_BUYS_PER_PET_DAY, MAX_ITEM_QUANTITY, MAX_UNIT_PRICE, item_details
 
-from pet_studio_db import PetStudioDatabase
-
-from pet_market import (
-    ITEM_TYPES, LISTING_TTL_SECONDS, MAX_ACTIVE_LISTINGS_PER_PET,
-    MAX_LISTINGS_PER_PET_DAY, MAX_BUYS_PER_PET_DAY,
-    MAX_ITEM_QUANTITY, MAX_UNIT_PRICE, item_details,
-)
+from storage.base import Repository
 
 
-class PetMarketDatabase(PetStudioDatabase):
+class MarketRepository(Repository):
     async def _migrate_market(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_market_listings (
@@ -102,8 +93,8 @@ class PetMarketDatabase(PetStudioDatabase):
 
     async def market_state(self, pet_id, user_id, now, tz):
         """Chat-private market with authorized view of offers for a shared pet."""
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None:
                 return None
             chat_id = int(pet["chat_id"])
@@ -188,8 +179,8 @@ class PetMarketDatabase(PetStudioDatabase):
             and type(unit_price) is int and 1 <= unit_price <= MAX_UNIT_PRICE
         ):
             return "Неверное количество или цена"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None or not int(pet["best_streak"]):
                 return "Питомец недоступен"
             await self._expire_market_locked(db, pet["chat_id"], now)
@@ -231,8 +222,8 @@ class PetMarketDatabase(PetStudioDatabase):
             )
 
     async def cancel_market_listing(self, pet_id, user_id, listing_id, now):
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None:
                 return "Питомец недоступен"
             await self._expire_market_locked(db, pet["chat_id"], now)
@@ -259,8 +250,8 @@ class PetMarketDatabase(PetStudioDatabase):
             return "✅ Объявление снято, все предметы вернулись на общий склад"
 
     async def buy_market_listing(self, pet_id, user_id, listing_id, now, tz):
-        async with self._game_transaction() as db:
-            buyer = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            buyer = await self.database._game_pet(db, pet_id, user_id)
             if buyer is None or not int(buyer["best_streak"]):
                 return "Питомец недоступен"
             chat_id = int(buyer["chat_id"])

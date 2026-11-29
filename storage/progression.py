@@ -1,13 +1,16 @@
-"""Shared durable progression: transactional skills, specialties and milestone claims."""
-from pet_arcade_db import PetArcadeDatabase
+"""ProgressionRepository: one domain, composed over the shared database connection."""
+
 from pet_game import level_for
 from pet_progression import (
     SKILLS, MILESTONES, SPECIALIZATIONS, SPECIALIZATION_LEVEL,
     skill_points, evolution, effects,
 )
+from pet_game import PROFESSIONS
+
+from storage.base import Repository
 
 
-class PetProgressionDatabase(PetArcadeDatabase):
+class ProgressionRepository(Repository):
     async def _migrate_progression(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_skill_ranks (
@@ -39,7 +42,7 @@ class PetProgressionDatabase(PetArcadeDatabase):
         return effects(pet,ranks,spec)
 
     async def progression_state(self, pet):
-        async with self._game_read() as db:
+        async with self.database._game_read() as db:
             return await self._progression_state(db, pet)
 
     async def _progression_state(self, db, pet):
@@ -57,8 +60,8 @@ class PetProgressionDatabase(PetArcadeDatabase):
     async def learn_skill(self, pet_id,user_id,code,expected_rank):
         if code not in SKILLS or type(expected_rank) is not int:
             return "Неизвестный навык"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             level=level_for(pet["xp"])
@@ -82,8 +85,8 @@ class PetProgressionDatabase(PetArcadeDatabase):
     async def choose_specialization(self,pet_id,user_id,code):
         if code not in SPECIALIZATIONS:
             return "Неизвестная специализация"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             if level_for(pet["xp"])<SPECIALIZATION_LEVEL:
@@ -97,8 +100,8 @@ class PetProgressionDatabase(PetArcadeDatabase):
     async def claim_level_milestone(self,pet_id,user_id,level,now):
         if type(level) is not int or level not in MILESTONES:
             return "Неизвестная награда"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             if level_for(pet["xp"])<level:
@@ -115,3 +118,17 @@ class PetProgressionDatabase(PetArcadeDatabase):
                     (pet_id,material,qty)
                 )
             return f"✅ Награда за {level}-й уровень в общем рюкзаке!"
+
+    async def choose_profession(self, pet_id, user_id, code):
+        if code not in PROFESSIONS:
+            return "Неизвестная профессия"
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
+            if pet is None:
+                return "Питомец недоступен"
+            if level_for(pet["xp"]) < 5:
+                return "Профессия откроется на 5-м уровне"
+            if pet["profession"]:
+                return "Профессия уже выбрана"
+            await db.execute("UPDATE pets SET profession=? WHERE id=?", (code, pet_id))
+            return f"✅ Профессия: {PROFESSIONS[code][0]}"

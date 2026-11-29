@@ -16,6 +16,15 @@ from db import Database
 from miniapp.api import create_app
 from miniapp.auth import Unauthorized, main_app_link, validate_init_data
 
+
+
+def frontend_source():
+    """Scan the entry point AND extracted controllers; do not weaken UI guards."""
+    from pathlib import Path
+    static = Path(__file__).resolve().parent / "miniapp" / "static"
+    files = [static / "app.js", *sorted((static / "app").rglob("*.mjs"))]
+    return "\n".join(path.read_text(encoding="utf-8") for path in files)
+
 TOKEN = "123456789:ABC_TEST_BOT_TOKEN"
 CHAT_ID = -1009876
 
@@ -741,7 +750,7 @@ class GameHttpTests(unittest.IsolatedAsyncioTestCase):
             "UPDATE pet_fishing_casts SET bite_at=?,expires_at=? WHERE id=?",
             (now-1,now+60,session["id"]))
         await self.db._require().commit()
-        with patch("pet_countryside_db.roll_fish",return_value="goldfish"):
+        with patch("storage.countryside.roll_fish",return_value="goldfish"):
             results=await asyncio.gather(
                 act("fish_reel",cast_id=session["id"],fish="moonfish",quantity=1000),
                 act("fish_reel",headers=partner,cast_id=session["id"]),
@@ -1153,7 +1162,7 @@ class MiniAppFullscreenLayoutTests(unittest.TestCase):
 
         static = Path(__file__).resolve().parent / "miniapp" / "static"
         css = (static / "style.css").read_text(encoding="utf-8")
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         html = (static / "index.html").read_text(encoding="utf-8")
         self.assertIn("--tg-safe-area-inset-top", css)
         self.assertIn("--tg-content-safe-area-inset-top", css)
@@ -1172,7 +1181,7 @@ class MiniAppFullscreenLayoutTests(unittest.TestCase):
         self.assertIn("/static/style.css?v=7", html)
         self.assertIn("/static/house.css?v=1", html)
         self.assertIn("/static/house.js?v=2", html)
-        self.assertIn("/static/app.js?v=22", html)
+        self.assertIn("/static/app.js?v=23", html)
         self.assertIn("/static/runtime.js?v=1", html)
         self.assertIn("/static/world-map.js?v=3", html)
         self.assertIn("/static/arcade.js?v=2", html)
@@ -1205,11 +1214,11 @@ class MiniAppFeedbackTests(unittest.TestCase):
     def test_character_interaction_is_not_a_game_action(self):
         from pathlib import Path
         static = Path(__file__).resolve().parent / "miniapp" / "static"
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         css = (static / "style.css").read_text(encoding="utf-8")
         html = (static / "index.html").read_text(encoding="utf-8")
         self.assertIn('data-click="pet-greet"', js)
-        self.assertIn('if (target.dataset.click==="pet-greet") {petGreeting();return;}', js)
+        self.assertIn('if (target.dataset.click==="pet-greet") {petGreeting();return true;}', js)
         self.assertIn('class="effects-layer"', html)
         self.assertIn('aria-hidden="true"', html)
         self.assertIn('function showActionEffect(kind, code, before, after, message)', js)
@@ -1300,7 +1309,7 @@ assert.equal(nav.back(), "home");
         import subprocess
         static = Path(__file__).resolve().parent / "miniapp" / "static"
         css = (static / "world.css").read_text(encoding="utf-8")
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         self.assertIn("motion-paused", css)
         self.assertIn("prefers-reduced-motion:reduce", css)
         self.assertIn("animation-play-state:paused", css)
@@ -1347,7 +1356,7 @@ assert.doesNotMatch(d.routeIcon("<script>"), /<script>/);
         import shutil
         import subprocess
         static = Path(__file__).resolve().parent / "miniapp" / "static"
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         css = (static / "pet-life.css").read_text(encoding="utf-8")
         life = (static / "pet-life.js").read_text(encoding="utf-8")
         self.assertIn('if(reactPet(ui.pet,"pat"))', js)
@@ -1411,7 +1420,7 @@ assert.equal(g.begin(2,301,1500)>c,true);
         import shutil
         import subprocess
         static = Path(__file__).resolve().parent / "miniapp" / "static"
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         business = (static / "business.js").read_text(encoding="utf-8")
         self.assertIn('api("/api/tycoon/tap"', js)
         self.assertIn("expected_taps:job.taps||0", js)
@@ -1458,7 +1467,7 @@ assert.match(html,/data-tycoon-order="florist"[^>]*disabled[^>]*>✓ Выпол�
         import shutil
         import subprocess
         static = Path(__file__).resolve().parent / "miniapp" / "static"
-        js = (static / "app.js").read_text(encoding="utf-8")
+        js = frontend_source()
         css = (static / "world-map.css").read_text(encoding="utf-8")
         self.assertIn("worldMap.valid(id)", js)
         self.assertIn("goToTab(place.route)", js)
@@ -1660,7 +1669,7 @@ gate.finish(b);assert.equal(gate.busy(),false);
 """
         cp=subprocess.run(["node","-e",code,str(script)],capture_output=True,text=True,timeout=15,check=False)
         self.assertEqual(cp.returncode,0,cp.stderr)
-        app=(static/"app.js").read_text(encoding="utf-8")
+        app=frontend_source()
         self.assertNotIn("setInterval(",app)
         self.assertIn('scheduler.stop()',app)
         self.assertIn('patchHome("[data-feature-screen]",markup)',app)
@@ -1672,10 +1681,10 @@ gate.finish(b);assert.equal(gate.busy(),false);
         if not shutil.which("node"):
             self.skipTest("Node runtime not available (GitHub Actions checks parsing)")
         static = Path(__file__).resolve().parent / "miniapp" / "static"
-        for name in ("runtime.js", "progression.js", "arcade.js", "countryside.js", "world-map.js", "pet-life.js", "world-ui.js", "navigation.js", "app.js", "house.js", "business.js", "market.js", "league.js", "season.js", "studio.js"):
-            js = static / name
-            cp = subprocess.run(["node", "--check", str(js)], capture_output=True,
-                                text=True, timeout=15, check=False)
+        for js in [*static.glob("*.js"), *(static / "app").rglob("*.mjs")]:
+            args = ["node", "--input-type=module", "--check"] if js.name == "app.js" else ["node", "--check", str(js)]
+            cp = subprocess.run(args, input=js.read_text(encoding="utf-8") if js.name == "app.js" else None,
+                                capture_output=True, text=True, encoding="utf-8", timeout=15, check=False)
             self.assertEqual(cp.returncode, 0, cp.stderr)
 
 

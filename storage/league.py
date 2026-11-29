@@ -1,12 +1,11 @@
-"""Read-only achievements and weekly leaderboard for PETS WORLD 1.7.
+"""LeagueRepository: one domain, composed over the shared database connection."""
 
-Source of truth: existing durable SQLite game records. No new tables, timers,
-writable scores, or automatic currency/XP rewards. Works on old databases.
-"""
-from pet_league import BADGES, WEEKLY_POINTS, badge_entries, week_bounds
+from pet_league import WEEKLY_POINTS, badge_entries, week_bounds
+
+from storage.base import Repository
 
 
-class PetLeagueDatabase:
+class LeagueRepository(Repository):
     async def _league_scores(self, chat_id: int, begin: float, end: float,
                              begin_day: str, end_day: str) -> list[dict]:
         """Weekly event log derived from completed, server-authenticated actions.
@@ -119,7 +118,7 @@ class PetLeagueDatabase:
         League boards include only active pets of that exact Telegram chat.
         Unranked pets see 0 points and no place; no fake participants.
         """
-        pet = await self._game_pet(self._require(), pet_id, user_id)
+        pet = await self.database._game_pet(self._require(), pet_id, user_id)
         if pet is None:
             return None
         week_start, week_end, start_day, end_day = week_bounds(now, tz)

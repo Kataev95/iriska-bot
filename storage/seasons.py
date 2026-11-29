@@ -1,13 +1,11 @@
-"""PETS WORLD 1.8 — server-side seasons, claims and cosmetic titles.
+"""SeasonsRepository: one domain, composed over the shared database connection."""
 
-All rewards are collectible titles shared by two owners. No wallet or item
-writes. Claim and equip mutations use the existing BEGIN IMMEDIATE lock.
-"""
-from pet_league_db import PetLeagueDatabase
 from pet_season import CHALLENGES, challenge_entries, season_bounds, title_label
 
+from storage.base import Repository
 
-class PetSeasonDatabase(PetLeagueDatabase):
+
+class SeasonsRepository(Repository):
     async def _migrate_seasons(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_season_claims (
@@ -81,11 +79,11 @@ class PetSeasonDatabase(PetLeagueDatabase):
         return title_label(row["challenge"], row["season_start"])
 
     async def season_state(self, pet_id: int, user_id: int, now: float, tz):
-        pet = await self._game_pet(self._require(), pet_id, user_id)
+        pet = await self.database._game_pet(self._require(), pet_id, user_id)
         if pet is None:
             return None
         begin, end, start_day, end_day, season_no = season_bounds(now, tz)
-        board = await self._league_scores(
+        board = await self.database._league_scores(
             int(pet["chat_id"]), begin, end, start_day, end_day
         )
         mine = next((row for row in board if row["pet_id"] == pet_id), None)
@@ -122,8 +120,8 @@ class PetSeasonDatabase(PetLeagueDatabase):
     async def claim_season_challenge(self, pet_id, user_id, code, now, tz):
         if code not in CHALLENGES:
             return "⚠️ Такого испытания нет"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None:
                 return "⚠️ Питомец недоступен"
             begin, end, start_day, end_day, _ = season_bounds(now, tz)
@@ -136,7 +134,7 @@ class PetSeasonDatabase(PetLeagueDatabase):
             )).fetchone()
             if row:
                 return "✅ Награда уже получена. Она в коллекции!"
-            board = await self._league_scores(
+            board = await self.database._league_scores(
                 int(pet["chat_id"]), begin, end, start_day, end_day
             )
             mine = next((item for item in board if item["pet_id"] == pet_id), None)
@@ -158,8 +156,8 @@ class PetSeasonDatabase(PetLeagueDatabase):
     async def equip_season_title(self, pet_id, user_id, code, start_day):
         if code and code not in CHALLENGES:
             return "⚠️ Неизвестный титул"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None:
                 return "⚠️ Питомец недоступен"
             if not code:
