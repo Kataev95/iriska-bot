@@ -5,6 +5,9 @@ on:
     branches: [main, feature/pets-miniapp-v1]
   pull_request:
 
+env:
+  PYTHONIOENCODING: utf-8
+
 jobs:
   tests:
     strategy:

@@ -75,7 +75,10 @@ button{font:inherit;cursor:pointer} button:disabled{cursor:not-allowed;opacity:.
 .modal h3{margin:0 0 10px;font-size:19px}.modal p{font-size:14px;line-height:1.6;color:#bac6e6}
 .modal-buttons{display:flex;gap:9px}.modal-buttons button{flex:1}
 .error-page{text-align:center;padding-top:10vh}.error-page .icon{font-size:50px}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}
+  .toast{transition-property:opacity;transition-duration:100ms!important;transform:translate(-50%,0)}
+}
 
 /* PETS WORLD 1.1: soft polish without changing the approved Fullscreen layout */
 .mood-caption{margin:13px 0 0;font-size:12px;color:#c2e2dd;line-height:1.5}
