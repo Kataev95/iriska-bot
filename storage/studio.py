@@ -1,21 +1,18 @@
-"""PETS WORLD 1.9 — privacy-scoped studio and permanent adventure album.
+"""StudioRepository: one domain, composed over the shared database connection."""
 
-Style changes do not create/consume irиски, XP or inventory. Existing
-gameplay events provide the only unlocking metrics and album entries.
-"""
 from datetime import datetime
-
 from pet_business import BUSINESSES
 from pet_chapter import CHAPTER_CODE, CHAPTER_ROUTES, CHAPTER_TITLE
 from pet_game import ROUTES
 from pet_home import ROOMS
 from pet_inventory import MATERIALS, RECIPES
 from pet_season import CHALLENGES
-from pet_season_db import PetSeasonDatabase
 from pet_studio import FRAMES, STICKERS, style_entries
 
+from storage.base import Repository
 
-class PetStudioDatabase(PetSeasonDatabase):
+
+class StudioRepository(Repository):
     async def _migrate_studio(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_studio (
@@ -51,8 +48,8 @@ class PetStudioDatabase(PetSeasonDatabase):
     async def advance_chapter(self, pet_id, user_id, chapter, step, now, tz):
         if chapter != CHAPTER_CODE or step not in ("craft", "finish"):
             return "Глава или действие недоступны"
-        async with self._game_transaction() as db:
-            if await self._game_pet(db, pet_id, user_id) is None:
+        async with self.database._game_transaction() as db:
+            if await self.database._game_pet(db, pet_id, user_id) is None:
                 return "Питомец недоступен"
             row = await self._chapter_row(db, pet_id)
             if row is None or row["claimed_at"] is None:
@@ -130,7 +127,7 @@ class PetStudioDatabase(PetSeasonDatabase):
         )).fetchone()
 
     async def reserve_chapter_announcement(self, chat_id):
-        async with self._game_transaction() as db:
+        async with self.database._game_transaction() as db:
             cursor = await db.execute(
                 "INSERT OR IGNORE INTO pet_chapter_announcements VALUES(?,?)",
                 (chat_id, CHAPTER_CODE),
@@ -138,7 +135,7 @@ class PetStudioDatabase(PetSeasonDatabase):
             return cursor.rowcount == 1
 
     async def release_chapter_announcement(self, chat_id):
-        async with self._game_transaction() as db:
+        async with self.database._game_transaction() as db:
             await db.execute(
                 "DELETE FROM pet_chapter_announcements WHERE chat_id=? AND chapter=?",
                 (chat_id, CHAPTER_CODE),
@@ -156,7 +153,7 @@ class PetStudioDatabase(PetSeasonDatabase):
 
     async def _studio_metrics(self, pet) -> dict[str, int]:
         pet_id = int(pet["id"])
-        metrics = await self._badge_metrics(pet)
+        metrics = await self.database._badge_metrics(pet)
         row = await (await self._require().execute(
             """
             SELECT
@@ -260,7 +257,7 @@ class PetStudioDatabase(PetSeasonDatabase):
         return events
 
     async def studio_state(self, pet_id: int, user_id: int, tz):
-        pet = await self._game_pet(self._require(), pet_id, user_id)
+        pet = await self.database._game_pet(self._require(), pet_id, user_id)
         if pet is None:
             return None
         equipped = await self.studio_equipped(pet_id)
@@ -278,8 +275,8 @@ class PetStudioDatabase(PetSeasonDatabase):
         catalog = {"frame": FRAMES, "sticker": STICKERS}.get(slot)
         if catalog is None or code not in catalog:
             return "⚠️ Неизвестное украшение"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db, pet_id, user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db, pet_id, user_id)
             if pet is None:
                 return "⚠️ Питомец недоступен"
             metrics = await self._studio_metrics(pet)

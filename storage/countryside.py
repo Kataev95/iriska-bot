@@ -1,15 +1,16 @@
-"""Atomic farm and fishing loop. Shared pet goods; existing personal iriski wallets."""
+"""CountrysideRepository: one domain, composed over the shared database connection."""
+
 from datetime import datetime
 from secrets import randbelow
-
-from pet_business_db import PetBusinessDatabase
 from pet_countryside import (
     CROPS, FISH, FARM_DAILY_PLANTS, FISH_DAILY_CASTS, COUNTRY_DAILY_SALES,
     PLOT_COUNTS, WATER_PERCENT, BITE_WINDOWS, UPGRADES, roll_fish,
 )
 
+from storage.base import Repository
 
-class PetCountrysideDatabase(PetBusinessDatabase):
+
+class CountrysideRepository(Repository):
     async def _migrate_countryside(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_country_upgrades (
@@ -78,7 +79,7 @@ class PetCountrysideDatabase(PetBusinessDatabase):
         return (int(planted[0]) if planted else 0,int(casts[0]),int(sales[0]))
 
     async def countryside_state(self, pet_id, day):
-        async with self._game_read() as db:
+        async with self.database._game_read() as db:
             return await self._countryside_state(db, pet_id, day)
 
     async def _countryside_state(self, db, pet_id, day):
@@ -117,14 +118,14 @@ class PetCountrysideDatabase(PetBusinessDatabase):
     async def country_upgrade(self, pet_id, user_id, kind, expected_level):
         if kind not in UPGRADES or type(expected_level) is not int:
             return "Неверное улучшение"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             level = (await self._country_levels(db,pet_id))[kind]
             if level != expected_level or level>=3:
                 return "Уровень изменился или уже максимальный"
-            refusal = await self._business_deduct(db,pet_id,UPGRADES[kind][level-1])
+            refusal = await self.database._business_deduct(db,pet_id,UPGRADES[kind][level-1])
             if refusal:
                 return refusal
             await db.execute(
@@ -137,8 +138,8 @@ class PetCountrysideDatabase(PetBusinessDatabase):
         if (action not in ("plant","water","harvest") or type(slot) is not int
                 or type(version) is not int or version<0):
             return "Неверные данные грядки"
-        async with self._game_transaction() as db:
-            pet = await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet = await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             levels = await self._country_levels(db,pet_id)
@@ -185,7 +186,7 @@ class PetCountrysideDatabase(PetBusinessDatabase):
             if action=="water":
                 if row["watered"] or now>=row["ready_at"]:
                     return "Грядка уже полита или урожай готов"
-                bonuses = await self._progression_effects(db, pet)
+                bonuses = await self.database._progression_effects(db, pet)
                 percent = WATER_PERCENT[levels["tool"]-1] + bonuses["water_bonus"]
                 finish=max(now,row["ready_at"]-definition.seconds*percent/100)
                 await db.execute(
@@ -205,8 +206,8 @@ class PetCountrysideDatabase(PetBusinessDatabase):
     async def fish_cast(self, pet_id,user_id,expected_last,now,tz):
         if type(expected_last) is not int or expected_last<0:
             return "Неверные данные заброса"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             last=await (await db.execute(
@@ -233,8 +234,8 @@ class PetCountrysideDatabase(PetBusinessDatabase):
     async def fish_reel(self,pet_id,user_id,cast_id,now):
         if type(cast_id) is not int or cast_id<=0:
             return "Неверный заброс"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             row=await (await db.execute(
@@ -257,8 +258,8 @@ class PetCountrysideDatabase(PetBusinessDatabase):
         definitions=CROPS if kind=="crop" else FISH if kind=="fish" else {}
         if code not in definitions or type(expected_stock) is not int or expected_stock<=0:
             return "Неверные данные продажи"
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None or not pet["best_streak"]:
                 return "Питомец недоступен"
             row=await (await db.execute(

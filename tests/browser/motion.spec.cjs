@@ -8,7 +8,7 @@ test.beforeEach(async ({page, request}) => {
       initData, initDataUnsafe: {start_param: 'p_1'},
       ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, setBottomBarColor() {},
       onEvent(name, fn) {window.__telegramEvents[name] = fn;},
-      BackButton: {onClick() {}, show() {}, hide() {}},
+      BackButton: {onClick(fn) {window.__telegramBack = fn;}, show() {}, hide() {}},
       HapticFeedback: {impactOccurred() {}, notificationOccurred() {}},
     }};
   }, initData);
@@ -146,5 +146,41 @@ test('mobile layout stays inside the viewport and reports no page errors', async
   await page.locator('[data-root="world"]').click();
   await expect(page.locator('.world-map')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('extracted controllers render every main feature and keep native back history', async ({page}) => {
+  test.setTimeout(60000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', r => {
+    if(r.url().includes('/api/') && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+  });
+  const cases = [
+    ['home', ['[data-tab="profile"]', '[data-tab="growth"]'], '[data-click="growth-back"]'],
+    ['home', ['[data-tab="profile"]', '[data-tab="wardrobe"]'], '[data-click="wardrobe-back"]'],
+    ['home', ['[data-tab="profile"]', '[data-tab="studio"]'], '[data-click="studio-back"]'],
+    ['home', ['[data-tab="inventory"]'], '[data-click="inventory-back"]'],
+    ['games', ['[data-tab="tasks"]'], '.task-summary'],
+    ['games', ['[data-tab="business"]'], '[data-click="business-back"]'],
+    ['trade', ['[data-tab="shop"]'], '[data-buy]'],
+    ['trade', ['[data-tab="market"]'], '[data-click="market-back"]'],
+    ['club', ['[data-tab="league"]'], '[data-click="league-back"]'],
+    ['club', ['[data-tab="season"]'], '[data-click="season-back"]'],
+    ['world', ['[data-map-location="farm"]', '[data-map-open="farm"]'], '[data-click="country-back"]'],
+    ['world', ['[data-map-location="lake"]', '[data-map-open="lake"]'], '[data-click="country-back"]'],
+    ['world', ['[data-map-location="house"]', '[data-map-open="house"]'], '[data-click="house-back"]'],
+    ['world', ['[data-map-location="forest"]', '[data-map-open="forest"]'], '[data-action="chapter_start"]'],
+  ];
+  for(const [root, clicks, marker] of cases) {
+    await test.step(`${root}: ${clicks.at(-1)}`, async () => {
+    await page.locator(`[data-root="${root}"]`).click();
+    for(const selector of clicks) await page.locator(selector).click();
+    await expect(page.locator(marker).first()).toBeVisible();
+    await expect(page.locator(`[data-root="${root}"]`)).toHaveAttribute('aria-current', 'page');
+    await page.evaluate(() => window.__telegramBack());
+    await expect(page.locator(clicks.at(-1)).first()).toBeVisible();
+    });
+  }
   expect(errors).toEqual([]);
 });

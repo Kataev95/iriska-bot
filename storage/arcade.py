@@ -1,14 +1,16 @@
-"""Durable, versioned arcade sessions. Rewards are shared pet XP, not iriski."""
+"""ArcadeRepository: one domain, composed over the shared database connection."""
+
 import json
 from datetime import datetime
-from pet_countryside_db import PetCountrysideDatabase
 from pet_arcade import (
     GAMES, DAILY_ATTEMPTS, DAILY_REWARDS, REWARD_XP, REWARD_SCORE,
     SESSION_SECONDS, new_game, public_state, advance,
 )
 
+from storage.base import Repository
 
-class PetArcadeDatabase(PetCountrysideDatabase):
+
+class ArcadeRepository(Repository):
     async def _migrate_arcade(self):
         await self._require().executescript("""
             CREATE TABLE IF NOT EXISTS pet_arcade_runs (
@@ -68,14 +70,14 @@ class PetArcadeDatabase(PetCountrysideDatabase):
                 "last_id":last["id"] if last else 0,"active":active,"result":result}
 
     async def arcade_state(self,pet_id,user_id,now,tz):
-        async with self._game_read() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_read() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None:return None
             return await self._arcade_state(db,pet_id,user_id,now,tz)
 
     async def arcade_action(self,pet_id,user_id,action,game,payload,now,tz):
-        async with self._game_transaction() as db:
-            pet=await self._game_pet(db,pet_id,user_id)
+        async with self.database._game_transaction() as db:
+            pet=await self.database._game_pet(db,pet_id,user_id)
             if pet is None:return None
             async def reply(message):
                 return {"message":message,"arcade":await self._arcade_state(db,pet_id,user_id,now,tz)}
