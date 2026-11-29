@@ -1,6 +1,7 @@
 """Atomic random pet events + backup recovery safeguards."""
 
 import asyncio
+from contextlib import closing
 import sqlite3
 import os
 import tempfile
@@ -140,7 +141,7 @@ class AtomicEventsTests(unittest.IsolatedAsyncioTestCase):
     async def test_online_backup_has_wal_changes(self):
         backup = await create_consistent_backup(self.path, label="test")
         self.assertIsNotNone(backup)
-        with sqlite3.connect(backup) as conn:
+        with closing(sqlite3.connect(backup)) as conn:
             self.assertEqual(conn.execute("PRAGMA quick_check").fetchone()[0], "ok")
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM pets").fetchone()[0], 1)
         await self.db.close()

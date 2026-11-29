@@ -24,7 +24,7 @@
 .arcade-lane{display:grid;gap:7px;min-width:0}
 .arcade-track{position:relative;height:146px;border:1px solid #719474;background:linear-gradient(#3a6351,#234637);border-radius:12px;overflow:hidden}
 .arcade-track::after{content:"";position:absolute;bottom:32px;left:8px;right:8px;border-top:2px dashed #e2dba75c}
-.arcade-falling{position:absolute;z-index:2;left:50%;top:var(--fall,12%);transform:translate(-50%,-50%);font-size:30px;line-height:1}
+.arcade-falling{position:absolute;z-index:2;left:50%;top:12%;transform:translate(-50%,-50%);font-size:30px;line-height:1}
 .arcade-basket{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:30px;line-height:1}
 .arcade-lane-btn{min-height:44px;font-size:15px;background:#62864e;color:#f7efd9}
 .arcade-memory{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0}
@@ -44,6 +44,5 @@
 .dir-up{grid-column:2;grid-row:1}.dir-left{grid-column:1;grid-row:2}.dir-down{grid-column:2;grid-row:2}.dir-right{grid-column:3;grid-row:2}
 .arcade-game button:focus-visible,.arcade-card button:focus-visible{outline:2px solid #fff3bd;outline-offset:2px}
 @media(max-width:360px){.arcade-grid{gap:6px}.arcade-card.panel{padding:9px}.arcade-banner>span{font-size:44px}.arcade-memory span{font-size:17px}.arcade-card h2{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.arcade-falling{top:72%}}
 
 .arcade-round{display:flex;justify-content:space-between;align-items:center;gap:8px}.arcade-round b{color:#ffe0a2}.arcade-progress{margin-top:7px}.arcade-feedback{min-height:17px;margin:9px 0 2px;text-align:center;color:#e3eecf;font-size:12px;font-weight:700}

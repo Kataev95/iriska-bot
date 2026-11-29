@@ -1,8 +1,11 @@
 /* Stage 3 — a light 2D portrait actor with local, bounded reactions.
    Static original art remains the source of truth; no facial rig is assumed. */
 .pet-scene .pet-motion{position:absolute;inset:0;transform-origin:50% 80%;animation:pet-breathe 4.8s ease-in-out infinite}
-.pet-scene .pet-motion img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:none}
-.pet-scene .pet-expression{z-index:1;animation:pet-expression-in .22s ease-out both}
+.pet-scene .pet-actor{position:absolute;inset:0;transform-origin:50% 80%}
+.pet-scene .pet-motion img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pet-scene .pet-art{transition:none}
+.pet-scene .pet-expression{z-index:1;opacity:1;animation:pet-expression-in 160ms var(--ease-out);transition:opacity 160ms var(--ease-out)}
+.pet-scene .pet-expression.is-leaving{animation:none;opacity:0}
 .pet-scene.pose-egg .pet-motion{animation:egg-rock 5.5s ease-in-out infinite;transform-origin:50% 86%}
 .pet-scene.pose-sleep .pet-motion{animation:pet-snooze 6s ease-in-out infinite}
 .pet-scene.pose-hungry .pet-motion,.pet-scene.pose-bored .pet-motion{animation-duration:6s}
@@ -19,14 +22,14 @@
   padding:8px 11px;background:#fcf4da;color:#30462e;border:1px solid #fff2cc;border-radius:14px;
   font-size:12px;line-height:1.35;font-weight:800;text-align:center;box-shadow:0 4px 12px #112c2755;pointer-events:none}
 .pet-speech:empty{display:none}
-.pet-speech:not(:empty){animation:pet-speech-in .22s ease-out both}
+.pet-speech:not(:empty){animation:pet-speech-in 160ms var(--ease-out) both}
 .pet-scene[data-reaction] .pet-idle-prop{visibility:hidden}
-.pet-scene[data-reaction="pat"] .pet-motion{animation:pet-pat 1.6s ease-in-out both}
-.pet-scene[data-reaction="egg"] .pet-motion{animation:pet-egg-greet 1.5s ease-in-out both}
-.pet-scene[data-reaction="quiet"] .pet-motion{animation:pet-snooze 6s ease-in-out infinite}
-.pet-scene[data-reaction="feed"] .pet-motion{animation:pet-feed 1.8s ease-in-out both}
-.pet-scene[data-reaction="play"] .pet-motion{animation:pet-play 1.8s ease-in-out both}
-.pet-scene[data-reaction="sleep"] .pet-motion{animation:pet-settle 2s ease-in-out both}
+.pet-scene[data-reaction="pat"] .pet-actor{animation:pet-pat 1.6s ease-in-out both}
+.pet-scene[data-reaction="egg"] .pet-actor{animation:pet-egg-greet 1.5s ease-in-out both}
+.pet-scene[data-reaction="quiet"] .pet-actor{animation:pet-snooze 6s ease-in-out infinite}
+.pet-scene[data-reaction="feed"] .pet-actor{animation:pet-feed 1.8s ease-in-out both}
+.pet-scene[data-reaction="play"] .pet-actor{animation:pet-play 1.8s ease-in-out both}
+.pet-scene[data-reaction="sleep"] .pet-actor{animation:pet-settle 2s ease-in-out both}
 .pet-scene[data-reaction="feed"] .pet-reaction-prop{animation:pet-food 1.8s ease-in-out both}
 .pet-scene[data-reaction="play"] .pet-reaction-prop{animation:pet-ball 1.8s ease-in-out both}
 .pet-scene[data-reaction="sleep"] .pet-reaction-prop,.pet-scene[data-reaction="quiet"] .pet-reaction-prop{animation:pet-zzz-once 1.5s ease-in-out both}
@@ -48,7 +51,7 @@
 @keyframes pet-zzz-once{0%{opacity:0;transform:translateY(12px)}25%,60%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-35px)}}
 @media(max-width:360px){.pet-idle-prop{right:3%;width:30px;height:30px;font-size:17px}.pet-reaction-prop{right:5%;font-size:28px}.pet-speech{font-size:11px;top:45px}}
 @media(prefers-reduced-motion:reduce){
-  .pet-scene .pet-motion,.pet-scene .pet-expression,.pet-scene .pet-idle-prop,
+  .pet-scene .pet-motion,.pet-scene .pet-actor,.pet-scene .pet-expression,.pet-scene .pet-idle-prop,
   .pet-scene .pet-reaction-prop,.pet-scene .pet-speech{animation:none!important;transform:none}
   .pet-scene .pet-speech{transform:translateX(-50%)}
   .pet-scene .pet-expression{display:none}

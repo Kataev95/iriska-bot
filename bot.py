@@ -5,6 +5,11 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 12):
+    raise RuntimeError("Ириска-бот требует Python 3.12+. Используйте python3.12 bot.py")
+
 import asyncio
 import logging
 import time

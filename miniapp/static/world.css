@@ -29,7 +29,7 @@ body{background:#101d20;font-family:system-ui,-apple-system,"Segoe UI",sans-seri
 .btn-cyan{background:linear-gradient(180deg,#ffd99a,#daa65d);color:#493016;border-color:#ffe8b7}
 .btn-quiet{background:#253d36;border-color:#3e5b4d;box-shadow:none}
 .btn:disabled{opacity:.62;box-shadow:none}
-.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:not(:disabled):active{transform:translateY(2px);box-shadow:none}
 .notice{color:#d9eed7;background:#243d31;border-color:#84bf8e;border-radius:12px;line-height:1.5}
 .eyebrow{color:#b7dca3;font-size:10px;letter-spacing:.11em}
 .section-heading{color:#f4f0db;font-size:25px;line-height:1.2;font-weight:850;margin:16px 0 6px}
